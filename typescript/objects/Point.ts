@@ -1,12 +1,24 @@
 import { sendInput } from "../sendInput";
 import { GeoGebraObject } from "./GeoGebraObject";
 
-export var allPoints = [];
+export var allPoints:Point[] = [];
 export class Point extends GeoGebraObject{
-    name:string;
     x:string;
     y:string;
     virtual:boolean;
+
+    constructor(x: string|number, y: string|number, name?: string | null, isVirtual?:boolean) {
+        isVirtual = Boolean(isVirtual);
+        
+        super(name || "");
+
+        this.x = `(${x})`;
+        this.y = `(${y})`;
+        this.virtual = isVirtual;
+
+        if(!this.virtual)
+            this.create();
+    }
 
     private updatePos(){
         this.x = `x(${this.name})`;
@@ -14,7 +26,7 @@ export class Point extends GeoGebraObject{
     }
     create() {     
         this.virtual = false;
-        this.name = "P" + allPoints.length;
+        this.name = this.name || "P" + allPoints.length;
         sendInput(this.name + " = (" + this.x + ", " + this.y + ")");
         this.updatePos();
         allPoints.push(this);
@@ -27,17 +39,5 @@ export class Point extends GeoGebraObject{
     }
     getName() {
         return this.ensureReal().name;
-    }
-
-    constructor(x?: string|number, y?: string|number, name?: string, isVirtual?:boolean) {
-        super();
-
-        if(typeof(x)!=="undefined" && x!==null) this.x = `(${x})`;
-        if(typeof(x)==="number" && x>=0) this.x = String(x);
-        if(typeof(y)!=="undefined" && y!==null) this.y = `(${y})`;
-        if(typeof(y)==="number" && y>=0) this.y = String(y);
-
-        this.virtual = isVirtual === true;
-        if(!this.virtual) this.create();
     }
 }

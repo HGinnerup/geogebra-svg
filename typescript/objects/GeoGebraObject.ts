@@ -4,7 +4,8 @@ export class GeoGebraObject {
     name:string;
     visible:boolean;
     getName() { return this.name; }
-    constructor() {
+    constructor(name:string) {
+        this.name = name;
         this.visible = true;
     }
 

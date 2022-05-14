@@ -13,7 +13,7 @@ export const debug = {
 
 // Create Slider for visualizing bezier curves
 import { Slider } from "./objects/Slider";
-export var traverseSlider = new Slider(0, 1, 0.01, "t").setVisible(!hideCurveConstructors);
+export var traverseSlider = new Slider(0, 1, 0.01, "trav").setVisible(!hideCurveConstructors);
 
 import { plotSVGPath } from "./plotSVGPath";
 import { svgPathToObj } from "./svgPathToObj";
