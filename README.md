@@ -9,6 +9,19 @@ Each curve stays live in GeoGebra: drag a control point and the curve follows.
 
 It is for teachers and students who want a shape or logo inside a GeoGebra construction, and for anyone who wants to show how a Bézier curve is built.
 
+## What it looks like
+
+Each picture shows an SVG path as a web browser draws it (left), and the same path in GeoGebra after running the script this tool made for it (right).
+The blue points are the curves' control points, and the `trav` slider moves the point that traces each curve.
+
+![A heart drawn by the browser beside the same heart in GeoGebra, built from Bézier curves and their control points](docs/images/heart.png)
+
+![A rounded shape with a rectangle and a triangle inside, drawn by the browser beside the same shape in GeoGebra, around the origin](docs/images/shape.png)
+
+The heart is Material Design's "favorite" icon ([heart.svg](docs/images/heart.svg)), from Google's [Material Design Icons](https://github.com/google/material-design-icons), used under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+The second shape ([shape.svg](docs/images/shape.svg)) was made for this README: it mixes curves, their shorthand forms and lines, absolute and relative commands, negative coordinates, and three closed subpaths.
+Both pictures were made by running the tool and its script in GeoGebra Classic, in a browser.
+
 ## How it works
 
 1. `svgPathToObj` reads the SVG path data into absolute drawing commands.
