@@ -1,0 +1,14 @@
+{
+  "name": "geogebra-svg",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Draws an SVG path in GeoGebra as points, segments and live Bézier curves",
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test build/test/"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  }
+}

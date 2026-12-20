@@ -29,21 +29,22 @@ The settings at the top of `typescript/main.ts` can also show the in-between poi
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) and the TypeScript compiler (`npx` fetches it).
+- [Node.js](https://nodejs.org/) with npm (tested with Node.js 26).
 - GeoGebra, in a place where you can run GeoGebra JavaScript, for example a button's JavaScript script.
 
 ## Usage
 
-1. Compile it:
+1. Install the TypeScript compiler and build the tool:
 
    ```sh
-   npx -p typescript tsc --target es2017 --module commonjs --strict --outDir build typescript/main.ts
+   npm install
+   npm run build
    ```
 
 2. Run it with your SVG path data, the `d` attribute of a `<path>` element, as its argument:
 
    ```sh
-   node build/main.js "M10 10 h80 v80 h-80 Z" > geogebra-script.js
+   node build/main.js "M10 80 C40 10 65 10 95 80 S150 150 180 80" > geogebra-script.js
    ```
 
    Without an argument it draws a sample path.
@@ -53,15 +54,23 @@ The settings at the top of `typescript/main.ts` can also show the in-between poi
 
    ```js
    ggbApplet.evalCommand("trav = Slider(0, 1, 0.01)");
-   ggbApplet.evalCommand("P0 = ((195.8), (-17.933))");
+   ggbApplet.evalCommand("P0 = ((10), (-80))");
    ggbApplet.evalCommand("Bezier0 = Locus(P4, trav)");
    ```
+
+## Tests
+
+```sh
+npm test
+```
+
+The tests cover every path command in its absolute and relative form, how numbers are read, and arcs and unknown commands.
+They also run the tool itself, and check that the sample path draws the same shape as the code before path data could be passed in.
 
 ## Limits
 
 - Arcs (`A`) are not drawn: the drawing leaves a gap where an arc would be, and says so.
 - It reads one path's data, not a whole SVG file.
-- It has no tests.
 
 ## About
 
