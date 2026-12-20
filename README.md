@@ -11,11 +11,13 @@ It is for teachers and students who want a shape or logo inside a GeoGebra const
 
 ## How it works
 
-1. `svgPathToObj` splits the SVG path data into commands and their numbers.
+1. `svgPathToObj` reads the SVG path data into absolute drawing commands.
+   Relative commands become absolute, `H` and `V` become lines, and `S` and `T` get their mirrored control point.
 2. `plotSVGPath` walks the commands and creates GeoGebra objects:
    - `M` places a point.
-   - `H` and `V` draw a segment to the next point.
-   - `C` and `S` draw a cubic Bézier curve, with `S` mirroring the previous control point.
+   - `L` draws a segment to the next point, and `Z` a segment back to the start of the shape.
+   - `C` draws a cubic Bézier curve, and `Q` a quadratic one.
+   - The y axis is flipped, since SVG's points down and GeoGebra's points up.
 3. `BezierCurve` builds each curve from its control points:
    - Every pair of neighbouring points is joined by a point that moves between them as a slider `trav` goes from 0 to 1.
    - The same is done to those new points, level by level, until one point is left.
@@ -27,38 +29,48 @@ The settings at the top of `typescript/main.ts` can also show the in-between poi
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) and the TypeScript compiler (`npx` fetches it).
+- [Node.js](https://nodejs.org/) with npm (tested with Node.js 26).
 - GeoGebra, in a place where you can run GeoGebra JavaScript, for example a button's JavaScript script.
 
 ## Usage
 
-1. Put your SVG path data in the `plotSVGPath(svgPathToObj("…"))` call in `typescript/main.ts`.
-   The path data is the `d` attribute of a `<path>` element.
-2. Compile and run it:
+1. Install the TypeScript compiler and build the tool:
 
    ```sh
-   npx -p typescript tsc --target es2017 --module commonjs --strict --outDir build typescript/main.ts
-   node build/main.js > geogebra-script.js
+   npm install
+   npm run build
    ```
+
+2. Run it with your SVG path data, the `d` attribute of a `<path>` element, as its argument:
+
+   ```sh
+   node build/main.js "M10 80 C40 10 65 10 95 80 S150 150 180 80" > geogebra-script.js
+   ```
+
+   Without an argument it draws a sample path.
 
 3. Run the lines of `geogebra-script.js` as GeoGebra JavaScript.
    Each line is a `ggbApplet.evalCommand("…")` call, for example:
 
    ```js
    ggbApplet.evalCommand("trav = Slider(0, 1, 0.01)");
-   ggbApplet.evalCommand("P0 = ((-195.8), (-17.933))");
+   ggbApplet.evalCommand("P0 = ((10), (-80))");
    ggbApplet.evalCommand("Bezier0 = Locus(P4, trav)");
    ```
 
+## Tests
+
+```sh
+npm test
+```
+
+The tests cover every path command in its absolute and relative form, how numbers are read, and arcs and unknown commands.
+They also run the tool itself, and check that the sample path draws the same shape as the code before path data could be passed in.
+
 ## Limits
 
-- Only the absolute commands `M`, `H`, `V`, `C` and `S` are drawn.
-  Lowercase (relative) commands, `L`, `Q`, `T`, `A` and `Z` are reported as unknown and skipped.
-- Minus signs in the path data are dropped, so paths with negative coordinates come out wrong.
-- With `invert` on (the default), every coordinate is negated.
-  That turns the drawing upright, since SVG's y axis points down, but also mirrors it left to right.
-- The input is set in the source code; there is no command-line argument or file input.
-- It has no tests.
+- Arcs (`A`) are not drawn: the drawing leaves a gap where an arc would be, and says so.
+- It reads one path's data, not a whole SVG file.
 
 ## About
 
